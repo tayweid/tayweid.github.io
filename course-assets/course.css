@@ -779,6 +779,12 @@ a.bc-dl.bc-sol:hover { background: var(--link); color: var(--white); }
 .bc-ib.bc-ver svg { width: 12px; height: 12px; color: rgba(226, 92, 103, 0.65); }
 a.bc-ib.bc-ver:hover { background: var(--link); color: var(--white); }
 a.bc-ib.bc-ver:hover svg { color: var(--white); }
+/* a version posted with its paper: the header chip made small, the version's name on the left, the
+   paper's grey arrow, then the solutions' red one */
+.bc-ico:has(.bc-pair) { flex-wrap: wrap; gap: 4px 8px; }
+.bc-pair { --chip: 22px; --seg: 18px; --eat: 7px; font: 400 14px/1 var(--font-heading); color: #D6D6D6; }
+.bc-pair .bc-hd .bc-nm { padding: 0 7px; }
+.bc-pair .bc-dl svg { width: 12px; height: 12px; }
 
 /* the practice rows: a dot, then the name and where it happens, then the buttons and day under it */
 .bc-steps { min-width: 0; display: flex; flex-direction: column; margin: 0; padding: var(--pad) var(--pad) var(--pad) calc(var(--pad) + var(--gap)); list-style: none; }
@@ -878,6 +884,9 @@ a.bc-xt-nm:hover { color: var(--white); }
        wide card does, and its day under them; it leaves the shared button column to the others */
     .bc-steps .bc-step:has(.bc-ib:not(.bc-vid) ~ .bc-ib:not(.bc-vid) ~ .bc-ib:not(.bc-vid)) .bc-ico { grid-column: 2 / -1; grid-row: 2; justify-self: stretch; flex-wrap: wrap; margin: 4px 0 0; padding-left: 0; }   /* the line fills the room and wraps when it must */
     .bc-step:has(.bc-ib:not(.bc-vid) ~ .bc-ib:not(.bc-vid) ~ .bc-ib:not(.bc-vid)) .bc-due { grid-row: 3; margin-top: 2px; }
+    /* so do a checkpoint's version pairs */
+    .bc-steps .bc-step:has(.bc-pair) .bc-ico { grid-column: 2 / -1; grid-row: 2; justify-self: stretch; flex-wrap: wrap; margin: 4px 0 0; padding-left: 0; }
+    .bc-step:has(.bc-pair) .bc-due { grid-row: 3; margin-top: 2px; }
 }
 /* a phone: the card runs edge to edge, at its smallest sizes */
 @container (max-width: 439px) {
