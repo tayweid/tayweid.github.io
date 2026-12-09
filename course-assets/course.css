@@ -760,8 +760,7 @@ img.placeholder-bg { display: none; }
    a posted sheet adds one grey pill lying under the name's right end holding the download arrow (the
    name and this arrow are one link to the sheet) and, after it, the solutions' quiet red arrow, each
    half lighting on its own; a file that is not out yet adds nothing to the chip.
-   A checkpoint's versions stay a line of small buttons under the name, each a grey pill naming its
-   version (V1, V2 ...) beside its arrow. */
+   A checkpoint's versions join the chip as a picker (below). */
 .bc-chip { display: inline-flex; align-items: stretch; min-height: var(--chip); }   /* a name too long for its column wraps inside a taller pill */
 .bc-hd { position: relative; z-index: 2; display: inline-flex; align-items: stretch; color: inherit; text-decoration: none; }   /* an optional row's grey name stays grey */
 .bc-hd .bc-nm { position: relative; z-index: 2; display: inline-flex; align-items: center; padding: 0 9px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 6px; background: var(--bg); line-height: 1.15; }
@@ -773,12 +772,20 @@ a.bc-hd:hover .bc-dl, a.bc-dl:hover { background: var(--link); color: var(--whit
 .bc-dl.bc-sol { color: rgba(226, 92, 103, 0.65); }
 a.bc-dl.bc-sol:hover { background: var(--link); color: var(--white); }
 .bc-dl.bc-optional { opacity: 0.55; }
-/* the version pills: a grey pill like the chip's, its version's name inside beside a red arrow */
-.bc-ico:has(.bc-ver) { flex-wrap: wrap; gap: 4px 6px; }
-.bc-ib.bc-ver { width: auto; gap: 5px; padding: 0 7px 0 8px; border: 0; border-radius: 6px; background: var(--mid); color: #D6D6D6; font: 400 14px/1 var(--font-heading); }
-.bc-ib.bc-ver svg { width: 12px; height: 12px; color: rgba(226, 92, 103, 0.65); }
-a.bc-ib.bc-ver:hover { background: var(--link); color: var(--white); }
-a.bc-ib.bc-ver:hover svg { color: var(--white); }
+/* the version picker: a checkpoint's name pill is the menu of its versions. The version picked and a
+   small caret follow the name inside the pill, and the menu itself lies unseen over the whole pill;
+   then the paper's arrow and the solutions' red one for the version picked, as on any chip (an arrow
+   the version lacks is not drawn) */
+.bc-picks .bc-hd .bc-nm { gap: 5px; transition: border-color 0.2s ease; }
+.bc-pick-v { font-size: 0.88em; color: #B4B4B4; }
+.bc-pick-c { flex: none; width: 8px; height: 5px; margin-left: -1px; color: #B4B4B4; transition: color 0.2s ease; }
+.bc-pick { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; -webkit-appearance: none; appearance: none; opacity: 0; font-size: 16px; cursor: pointer; }
+.bc-picks .bc-hd:hover .bc-nm { border-color: var(--link); }
+.bc-picks .bc-hd:hover .bc-pick-c { color: var(--link); }
+.bc-picks .bc-hd:has(.bc-pick:focus-visible) .bc-nm { outline: 2px solid var(--link); outline-offset: 1px; }
+.bc-picks > .bc-dl:not(.bc-sol):has(+ .bc-dl:not([hidden])) { border-radius: 6px 0 0 6px; }   /* the paper's half of the pill */
+.bc-picks > .bc-dl[hidden] + .bc-dl.bc-sol { z-index: 1; width: calc(var(--seg) + var(--eat)); margin-left: calc(-1 * var(--eat)); padding-left: var(--eat); border-radius: 6px; }   /* solutions alone */
+.bc-dl[hidden] { display: none; }
 
 /* the practice rows: a dot, then the name and where it happens, then the buttons and day under it */
 .bc-steps { min-width: 0; display: flex; flex-direction: column; margin: 0; padding: var(--pad) var(--pad) var(--pad) calc(var(--pad) + var(--gap)); list-style: none; }
@@ -878,6 +885,10 @@ a.bc-xt-nm:hover { color: var(--white); }
        wide card does, and its day under them; it leaves the shared button column to the others */
     .bc-steps .bc-step:has(.bc-ib:not(.bc-vid) ~ .bc-ib:not(.bc-vid) ~ .bc-ib:not(.bc-vid)) .bc-ico { grid-column: 2 / -1; grid-row: 2; justify-self: stretch; flex-wrap: wrap; margin: 4px 0 0; padding-left: 0; }   /* the line fills the room and wraps when it must */
     .bc-step:has(.bc-ib:not(.bc-vid) ~ .bc-ib:not(.bc-vid) ~ .bc-ib:not(.bc-vid)) .bc-due { grid-row: 3; margin-top: 2px; }
+    /* a checkpoint's chip with its version picker is the longest in the card and its row has no
+       walkthrough, so it runs on through the thumbnails' column */
+    .bc-step.bc-novid:has(.bc-picks) .bc-name { grid-column: 2 / -1; }
+    .bc-picks .bc-hd .bc-nm { padding: 0 7px; }
 }
 /* a phone: the card runs edge to edge, at its smallest sizes */
 @container (max-width: 439px) {
