@@ -386,33 +386,24 @@
     }
 
     // A row's own sheet, and its solutions, join the name's chip: a download arrow after the name (one
-    // link to the sheet), then the solutions' arrow beside it. Solutions alone join the chip too;
-    // several (a checkpoint's versions) stay a line of pills under the name, each named inside
-    // (V1, V2 ...) with its arrow; versions posted with their papers (Checkpoint V1, Solutions V1,
-    // Checkpoint V2 ...) are a line of small chips, each V1 with both arrows. Any other set of buttons (a demo's several links), and any button
-    // that is not a sheet (a deck, a page), stays a line of small buttons under the name.
+    // link to the sheet), then the solutions' arrow beside it. Solutions alone join the chip too.
+    // Several versions (a checkpoint's: Solutions V1, Solutions V2 ..., or each paper before its
+    // solutions: Checkpoint V1, Solutions V1, Checkpoint V2 ...) join the chip as a version picker
+    // with one pair of arrows for the version picked. Any other set of buttons (a demo's several
+    // links), and any button that is not a sheet (a deck, a page), stays a line of small buttons
+    // under the name.
     function headerFiles(buttons) {
         const files = buttons.filter(button => button.dataset.sheet !== undefined);
         const solutions = button => button.classList.contains('bc-sol');
         if (!files.length) return {};
-        if (files.every(solutions)) return files.length === 1 ? { sols: files[0] } : { versions: files };
-        // several sheets, each followed by its solutions (a checkpoint's versions once the papers are out too)
+        if (files.every(solutions)) {
+            return files.length === 1 ? { sols: files[0] } : { picker: files.map(file => ({ label: versionLabel(file), sols: file })) };
+        }
         if (files.length > 2 && files.length % 2 === 0 && files.every((file, index) => solutions(file) === (index % 2 === 1))) {
-            return { pairs: files.filter((file, index) => index % 2 === 0).map((file, index) => [file, files[2 * index + 1]]) };
+            return { picker: files.filter((file, index) => index % 2 === 0).map((file, index) => ({ label: versionLabel(files[2 * index + 1]), sheet: file, sols: files[2 * index + 1] })) };
         }
         if (solutions(files[0]) || files.length > 2 || (files[1] && !solutions(files[1]))) return {};
         return { sheet: files[0], sols: files[1] };
-    }
-    // A version's sheet and solutions as one small chip in the line under the name: the version's
-    // name and the sheet's arrow (one link to the sheet), then the solutions' arrow.
-    function pairChip([sheet, sols]) {
-        const chip = element('span', 'bc-chip bc-pair');
-        const main = segment(sheet, 'bc-hd');
-        main.append(element('span', 'bc-nm', versionLabel(sols)), arrow());
-        const seg = segment(sols, 'bc-dl');
-        seg.innerHTML = ARROW;
-        chip.append(main, seg);
-        return chip;
     }
     // a version's short name: "Solutions V1" → "V1"
     function versionLabel(button) {
@@ -435,6 +426,37 @@
         const span = element('span', 'bc-dl');
         span.innerHTML = ARROW;
         return span;
+    }
+    // The version picker's chip segments: a menu of the versions, then the sheet's arrow and the
+    // solutions' arrow, both pointing at the version picked (an arrow the version lacks is hidden).
+    function versionPicker(versions, owner) {
+        const select = element('select', 'bc-pick');
+        select.title = 'Version';
+        select.autocomplete = 'off';   // a reload starts on the first version, in step with the arrows
+        select.setAttribute('aria-label', `${owner}: version`);
+        versions.forEach((version, index) => {
+            const option = element('option', '', version.label);
+            option.value = String(index);
+            select.append(option);
+        });
+        const sheet = element('a', 'bc-dl');
+        const sols = element('a', 'bc-dl bc-sol');
+        [sheet, sols].forEach(seg => { seg.target = '_blank'; seg.rel = 'noopener'; seg.innerHTML = ARROW; });
+        const point = (seg, button) => {
+            seg.hidden = !button;
+            if (!button) { seg.removeAttribute('href'); return; }
+            seg.href = button.href;
+            seg.title = button.title;
+            seg.setAttribute('aria-label', button.getAttribute('aria-label'));
+        };
+        const show = () => {
+            const version = versions[Number(select.value)] || versions[0];
+            point(sheet, version.sheet);
+            point(sols, version.sols);
+        };
+        select.addEventListener('change', show);
+        show();
+        return [select, sheet, sols];
     }
 
     // A row's date line is just the day ("Sun Oct 18"): no "Due" in front and no time of day.
@@ -460,7 +482,7 @@
         short.setAttribute('aria-hidden', 'true');
         short.title = name;
         nm.append(element('span', 'bc-full', name), short);
-        const { sheet, sols, versions, pairs } = headerFiles(buttons);
+        const { sheet, sols, picker } = headerFiles(buttons);
         // the header chip: every row's name sits in its pill; a posted sheet adds its download arrow
         // (the name and the arrow are one link to the sheet), and the solutions' arrow follows
         const chip = element('span', 'bc-chip');
@@ -471,21 +493,16 @@
         if (sols) { const seg = segment(sols, 'bc-dl'); seg.innerHTML = ARROW; chip.append(seg); }
         title.append(chip);
         buttons = buttons.filter(button => button !== sheet && button !== sols);
-        // the versions: the same small buttons, each named inside with its arrow
-        (versions || []).forEach(button => {
-            button.classList.add('bc-ver');
-            button.replaceChildren(element('span', 'bc-ver-l', versionLabel(button)));
-            button.insertAdjacentHTML('beforeend', ARROW);
-        });
+        // several versions: the picker and its two arrows follow the name in the chip
+        if (picker) {
+            chip.classList.add('bc-picks');
+            chip.append(...versionPicker(picker, owner || name));
+            buttons = buttons.filter(button => !picker.some(version => version.sheet === button || version.sols === button));
+        }
         if (where) title.append(element('span', 'bc-where', where));
         head.append(title);
         const chips = element('div', 'bc-chips');
         const icons = element('span', 'bc-ico');
-        // the version pairs: a small chip each (V1 with its sheet's arrow, then its solutions' arrow)
-        (pairs || []).forEach(pair => {
-            icons.append(pairChip(pair));
-            buttons = buttons.filter(button => !pair.includes(button));
-        });
         buttons.forEach(button => icons.append(button));
         if (video) icons.append(videoButton(video, owner || name));
         if (icons.childNodes.length) chips.append(icons);
