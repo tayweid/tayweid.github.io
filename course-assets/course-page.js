@@ -388,8 +388,8 @@
     // A row's own sheet, and its solutions, join the name's chip: a download arrow after the name (one
     // link to the sheet), then the solutions' arrow beside it. Solutions alone join the chip too.
     // Several versions (a checkpoint's: Solutions V1, Solutions V2 ..., or each paper before its
-    // solutions: Checkpoint V1, Solutions V1, Checkpoint V2 ...) join the chip as a version picker
-    // with one pair of arrows for the version picked. Any other set of buttons (a demo's several
+    // solutions: Checkpoint V1, Solutions V1, Checkpoint V2 ...) turn the name's pill into a version
+    // menu, with one pair of arrows after it for the version picked. Any other set of buttons (a demo's several
     // links), and any button that is not a sheet (a deck, a page), stays a line of small buttons
     // under the name.
     function headerFiles(buttons) {
@@ -427,11 +427,14 @@
         span.innerHTML = ARROW;
         return span;
     }
-    // The version picker's chip segments: a menu of the versions, then the sheet's arrow and the
-    // solutions' arrow, both pointing at the version picked (an arrow the version lacks is hidden).
+    // The version picker: the name's pill is the menu. The version picked and a caret follow the
+    // name inside the pill, and a menu of the versions lies unseen over all of it, so a press anywhere
+    // on the pill opens it. After the pill come the sheet's arrow and the solutions' arrow, both
+    // pointing at the version picked (an arrow the version lacks is hidden).
+    const CARET = '<svg class="bc-pick-c" viewBox="0 0 8 5" aria-hidden="true"><path d="M1 1l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     function versionPicker(versions, owner) {
         const select = element('select', 'bc-pick');
-        select.title = 'Version';
+        select.title = 'Choose a version';
         select.autocomplete = 'off';   // a reload starts on the first version, in step with the arrows
         select.setAttribute('aria-label', `${owner}: version`);
         versions.forEach((version, index) => {
@@ -439,6 +442,8 @@
             option.value = String(index);
             select.append(option);
         });
+        const picked = element('span', 'bc-pick-v');
+        picked.setAttribute('aria-hidden', 'true');   // the menu says it
         const sheet = element('a', 'bc-dl');
         const sols = element('a', 'bc-dl bc-sol');
         [sheet, sols].forEach(seg => { seg.target = '_blank'; seg.rel = 'noopener'; seg.innerHTML = ARROW; });
@@ -451,12 +456,13 @@
         };
         const show = () => {
             const version = versions[Number(select.value)] || versions[0];
+            picked.textContent = version.label;
             point(sheet, version.sheet);
             point(sols, version.sols);
         };
         select.addEventListener('change', show);
         show();
-        return [select, sheet, sols];
+        return { select, picked, sheet, sols };
     }
 
     // A row's date line is just the day ("Sun Oct 18"): no "Due" in front and no time of day.
@@ -493,10 +499,14 @@
         if (sols) { const seg = segment(sols, 'bc-dl'); seg.innerHTML = ARROW; chip.append(seg); }
         title.append(chip);
         buttons = buttons.filter(button => button !== sheet && button !== sols);
-        // several versions: the picker and its two arrows follow the name in the chip
+        // several versions: the name's pill becomes their menu, and the arrows follow it
         if (picker) {
+            const pick = versionPicker(picker, owner || name);
             chip.classList.add('bc-picks');
-            chip.append(...versionPicker(picker, owner || name));
+            nm.append(pick.picked);
+            nm.insertAdjacentHTML('beforeend', CARET);
+            main.append(pick.select);
+            chip.append(pick.sheet, pick.sols);
             buttons = buttons.filter(button => !picker.some(version => version.sheet === button || version.sols === button));
         }
         if (where) title.append(element('span', 'bc-where', where));
