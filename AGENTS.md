@@ -29,9 +29,8 @@ before carrying on, not at the end of the session: the log entry and the
 matching file in `preferences/`, in the archive it belongs to. Each
 archive's README gives the entry format. Quote him exactly.
 
-- `../Graphite/apps/log/` is one file per day, `yyyy_mm_dd.md`, with a
-  section per tool and machine. Write only in your own section.
-- `../Graphite/materials/log/` is one file per month.
+- Both logs are one file per day, `yyyy_mm_dd.md`, with a section per tool
+  and machine. Write only in your own section.
 
 Commit the change in Graphite. Do not push; Taylor pushes.
 
